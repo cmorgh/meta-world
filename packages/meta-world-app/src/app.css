@@ -1,0 +1,183 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  body {
+    @apply bg-metaworld-background text-white antialiased;
+    background-image:
+      radial-gradient(circle at 20% 20%, #667eea20 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, #764ba220 0%, transparent 50%),
+      radial-gradient(circle at 50% 10%, #f093fb10 0%, transparent 40%);
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .metaworld-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  }
+
+  .glass-morphism {
+    @apply backdrop-blur-lg bg-white/5 border border-white/10;
+  }
+
+  .glass-morphism-strong {
+    @apply backdrop-blur-xl bg-white/10 border border-white/20;
+  }
+
+  .cosmic-glow {
+    box-shadow:
+      0 0 20px rgba(102, 126, 234, 0.3),
+      0 0 40px rgba(118, 75, 162, 0.2),
+      0 0 80px rgba(240, 147, 251, 0.1);
+  }
+
+  .soul-glow {
+    box-shadow:
+      0 0 20px rgba(139, 92, 246, 0.4),
+      0 0 40px rgba(139, 92, 246, 0.3),
+      0 0 80px rgba(139, 92, 246, 0.1);
+  }
+
+  .metaworld-button {
+    @apply relative overflow-hidden px-6 py-3 font-medium text-white transition-all duration-300;
+    @apply bg-gradient-to-r from-metaworld-primary to-metaworld-secondary hover:from-metaworld-secondary hover:to-metaworld-accent;
+    @apply rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1;
+  }
+
+  .metaworld-button:before {
+    content: '';
+    @apply absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent;
+    @apply transform -skew-x-12 -translate-x-full transition-transform duration-1000;
+  }
+
+  .metaworld-button:hover:before {
+    @apply translate-x-full;
+  }
+
+  .floating-card {
+    @apply glass-morphism rounded-xl p-6 shadow-2xl;
+    @apply transform transition-all duration-500 hover:scale-105;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .governance-card {
+    @apply glass-morphism-strong rounded-xl p-6 shadow-2xl border;
+    @apply transition-all duration-300 hover:shadow-cosmic-glow;
+  }
+
+  .metaworld-input {
+    @apply w-full px-4 py-3 bg-metaworld-surface/50 border border-white/20;
+    @apply rounded-lg text-white placeholder-gray-400;
+    @apply focus:outline-none focus:ring-2 focus:ring-metaworld-primary focus:border-transparent;
+    @apply transition-all duration-300;
+  }
+
+  .metaworld-input:focus {
+    @apply shadow-lg shadow-metaworld-primary/20;
+  }
+
+  .status-badge {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-medium;
+  }
+
+  .status-pending {
+    @apply bg-governance-pending/20 text-governance-pending border border-governance-pending/50;
+  }
+
+  .status-approved {
+    @apply bg-governance-approved/20 text-governance-approved border border-governance-approved/50;
+  }
+
+  .status-rejected {
+    @apply bg-governance-rejected/20 text-governance-rejected border border-governance-rejected/50;
+  }
+
+  .council-badge {
+    @apply bg-governance-council/20 text-governance-council border border-governance-council/50;
+  }
+
+  .soul-dimension {
+    @apply flex items-center space-x-2 p-3 rounded-lg;
+    @apply bg-white/5 border border-white/10;
+  }
+
+  .soul-creativity {
+    @apply border-soul-creativity/50 bg-soul-creativity/10;
+  }
+
+  .soul-ethics {
+    @apply border-soul-ethics/50 bg-soul-ethics/10;
+  }
+
+  .soul-richness {
+    @apply border-soul-richness/50 bg-soul-richness/10;
+  }
+
+  .soul-soulful {
+    @apply border-soul-soulful/50 bg-soul-soulful/10;
+  }
+
+  .galaxy-grid {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6;
+  }
+
+  .universe-view {
+    @apply h-screen w-full relative overflow-hidden;
+    background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0f 100%);
+  }
+}
+
+@layer utilities {
+  .text-metaworld {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .animate-pulse-cosmic {
+    animation: pulse-cosmic 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-galaxy-spin {
+    animation: galaxy-rotate 20s linear infinite;
+  }
+}
+
+@keyframes pulse-cosmic {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+/* Custom scrollbar for dark theme */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(102, 126, 234, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(102, 126, 234, 0.7);
+}

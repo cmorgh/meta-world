@@ -1,0 +1,177 @@
+// MetaWorld Database Schema
+// Intergalactic Republic governance system
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User management for admin authentication
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  username  String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Authentication sessions
+  sessions Session[]
+
+  // Galaxy ownership/representation
+  representedGalaxies Galaxy[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(references: [id], fields: [userId], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+// Website submission for curation
+model Submission {
+  id          String          @id @default(cuid())
+  url         String          @unique
+  description String?
+  status      SubmissionStatus @default(PENDING)
+  submittedAt DateTime        @default(now())
+  reviewedAt  DateTime?
+  reviewNotes String?
+
+  // Once approved, becomes a Galaxy
+  galaxy Galaxy?
+
+  @@map("submissions")
+}
+
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// Approved galaxies in the MetaWorld
+model Galaxy {
+  id           String    @id @default(cuid())
+  domain       String    @unique
+  submissionId String    @unique
+  submission   Submission @relation(fields: [submissionId], references: [id])
+
+  // Sitemap data (JSON)
+  sitemapJson  Json
+
+  // Soul ID components
+  soulCreativity Float
+  soulEthics     Float
+  soulRichness   Float
+  soulfulUx      Float
+
+  // Visual representation data
+  soulGlyphData Json  // Parameters for generative art
+
+  // Governance
+  representativeId String?
+  representative   User?   @relation(fields: [representativeId], references: [id])
+
+  // Timestamps
+  approvedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  // Inter-galaxy connections
+  outgoingConnections GalaxyConnection[] @relation("SourceGalaxy")
+  incomingConnections GalaxyConnection[] @relation("TargetGalaxy")
+
+  @@map("galaxies")
+}
+
+// Connections between galaxies (external links)
+model GalaxyConnection {
+  id       String @id @default(cuid())
+  sourceId String
+  targetId String
+  source   Galaxy @relation("SourceGalaxy", fields: [sourceId], references: [id], onDelete: Cascade)
+  target   Galaxy @relation("TargetGalaxy", fields: [targetId], references: [id], onDelete: Cascade)
+
+  // Connection metadata
+  linkCount   Int      @default(1)  // Number of links from source to target
+  discoveredAt DateTime @default(now())
+
+  @@unique([sourceId, targetId])
+  @@map("galaxy_connections")
+}
+
+// Council elections and governance
+model Election {
+  id          String   @id @default(cuid())
+  startDate   DateTime
+  endDate     DateTime
+  isActive    Boolean  @default(false)
+  description String?
+
+  // Election results
+  votes ElectionVote[]
+  terms CouncilTerm[]
+
+  @@map("elections")
+}
+
+model ElectionVote {
+  id         String   @id @default(cuid())
+  electionId String
+  galaxyId   String   // Voting galaxy
+  candidateId String  // Candidate galaxy
+  votedAt    DateTime @default(now())
+
+  election  Election @relation(fields: [electionId], references: [id])
+  galaxy    Galaxy   @relation(fields: [galaxyId], references: [id])
+  candidate Galaxy   @relation(fields: [candidateId], references: [id])
+
+  @@unique([electionId, galaxyId]) // One vote per galaxy per election
+  @@map("election_votes")
+}
+
+// Council terms and representation
+model CouncilTerm {
+  id           String   @id @default(cuid())
+  electionId   String
+  representativeId String
+  startDate    DateTime
+  endDate      DateTime
+  isActive     Boolean  @default(true)
+
+  election      Election @relation(fields: [electionId], references: [id])
+  representative User    @relation(fields: [representativeId], references: [id])
+
+  @@map("council_terms")
+}
+
+// Curation decisions and transparency
+model CurationDecision {
+  id           String   @id @default(cuid())
+  submissionId String
+  councilTermId String?
+  decision     CurationDecisionType
+  reasoning    String?
+  decidedAt    DateTime @default(now())
+
+  submission   Submission   @relation(fields: [submissionId], references: [id])
+  councilTerm  CouncilTerm? @relation(fields: [councilTermId], references: [id])
+
+  @@map("curation_decisions")
+}
+
+enum CurationDecisionType {
+  AI_RECOMMEND_APPROVE
+  AI_RECOMMEND_REVIEW
+  AI_RECOMMEND_REJECT
+  COUNCIL_APPROVE
+  COUNCIL_REJECT
+}
